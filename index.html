@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unsynchronized Clocks of Drone Technology</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #12151a;
+      color: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide {
+      width: 100%;
+      max-width: 1280px;
+      padding: 40px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide-title {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 48px;
+    }
+
+    .clocks-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      width: 100%;
+      margin-bottom: 36px;
+    }
+
+    .clock-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 300px;
+      z-index: 2;
+    }
+
+    .clock-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .clock-icon {
+      font-size: 34px;
+      margin-bottom: 10px;
+    }
+
+    .clock-label {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .gold-text { color: #dfb160; }
+    .teal-text { color: #51cfc1; }
+    .coral-text { color: #f39494; }
+
+    .clock-face {
+      width: 248px;
+      height: 248px;
+      border-radius: 50%;
+      background-color: #161b22;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clock-1 .clock-face { border: 12px solid #dfb160; }
+    .clock-2 .clock-face { border: 12px solid #51cfc1; }
+    .clock-3 .clock-face { border: 12px solid #f39494; }
+
+    /* Tick marks */
+    .tick {
+      position: absolute;
+      background-color: #d1d5db;
+      border-radius: 2px;
+    }
+    .tick-top { width: 3px; height: 12px; top: 12px; left: 50%; transform: translateX(-50%); }
+    .tick-bottom { width: 3px; height: 12px; bottom: 12px; left: 50%; transform: translateX(-50%); }
+    .tick-left { width: 12px; height: 3px; left: 12px; top: 50%; transform: translateY(-50%); }
+    .tick-right { width: 12px; height: 3px; right: 12px; top: 50%; transform: translateY(-50%); }
+
+    /* Labels inside clock face */
+    .face-label {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    .face-top { top: 44px; }
+    .face-bottom { bottom: 44px; }
+
+    /* Clock Hands */
+    .hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      border-radius: 4px;
+    }
+
+    .hand-minute {
+      width: 4px;
+      height: 76px;
+      margin-left: -2px;
+      background-color: #f8fafc;
+    }
+
+    .hand-hour {
+      width: 5px;
+      height: 52px;
+      margin-left: -2.5px;
+    }
+
+    .clock-1 .hand-hour { background-color: #dfb160; }
+    .clock-2 .hand-hour { background-color: #51cfc1; }
+    .clock-3 .hand-hour { background-color: #f39494; }
+
+    .center-dot {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      z-index: 5;
+    }
+
+    /* Keyframes */
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Clock 1: Fast (slowed by 10% from 4s/24s) */
+    .clock-hand-fast {
+      animation: spin 4.4s linear infinite;
+    }
+    .clock-hand-fast-hour {
+      animation: spin 26.4s linear infinite;
+    }
+
+    /* Clock 2: Medium (final adjusted speed) */
+    .clock-hand-medium {
+      animation: spin 8.71s linear infinite;
+    }
+    .clock-hand-medium-hour {
+      animation: spin 26.14s linear infinite;
+    }
+
+    /* Clock 3: Slow (sped up by 20% from 48s/288s) */
+    .clock-hand-slow {
+      animation: spin 40s linear infinite;
+    }
+    .clock-hand-slow-hour {
+      animation: spin 240s linear infinite;
+    }
+
+    /* Gradient Connectors */
+    .connector {
+      flex: 1;
+      height: 6px;
+      margin: 0 -28px;
+      margin-top: 76px;
+      z-index: 1;
+    }
+    .connector-1-2 {
+      background: linear-gradient(90deg, #dfb160, #51cfc1);
+    }
+    .connector-2-3 {
+      background: linear-gradient(90deg, #51cfc1, #f39494);
+    }
+
+    /* Bottom Summary Boxes */
+    .cards-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 28px;
+      width: 100%;
+    }
+
+    .summary-card {
+      flex: 1;
+      border-radius: 8px;
+      padding: 20px 24px;
+      text-align: center;
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .card-1 { border: 1.5px solid #dfb160; }
+    .card-2 { border: 1.5px solid #51cfc1; }
+    .card-3 { border: 1.5px solid #f39494; }
+
+    .card-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 16px;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide">
+    <h1 class="slide-title">Unsynchronized Clocks of Drone Technology</h1>
+
+    <div class="clocks-row">
+      <!-- Clock 1 -->
+      <div class="clock-column clock-1">
+        <div class="clock-header">
+          <i class="fa-solid fa-microchip clock-icon gold-text"></i>
+          <div class="clock-label gold-text">What the Technology Can Do</div>
+        </div>
+        <div class="clock-face">
+          <div class="tick tick-top"></div>
+          <div class="tick tick-bottom"></div>
+          <div class="tick tick-left"></div>
+          <div class="tick tick-right"></div>
+          <div class="face-label face-top">2013<br />PHANTOM 1</div>
+          <div class="face-label face-bottom">2024<br />DJI M4E</div>
+          <div class="hand hand-hour clock-hand-fast-hour"></div>
+          <div class="hand hand-minute clock-hand-fast"></div>
+          <div class="center-dot"></div>
+        </div>
+      </div>
+
+      <div class="connector connector-1-2"></div>
+
+      <!-- Clock 2 -->
+      <div class="clock-column clock-2">
+        <div class="clock-header">
+          <i class="fa-solid fa-dollar-sign clock-icon teal-text"></i>
+          <div class="clock-label teal-text">Costs &amp; Savings</div>
+        </div>
+        <div class="clock-face">
+          <div class="tick tick-top"></div>
+          <div class="tick tick-bottom"></div>
+          <div class="tick tick-left"></div>
+          <div class="tick tick-right"></div>
+          <div class="face-label face-top">~$15K–$30K<br />DIY BUILD</div>
+          <div class="face-label face-bottom">~$4K–$5K<br />ALL-IN M4E</div>
+          <div class="hand hand-hour clock-hand-medium-hour"></div>
+          <div class="hand hand-minute clock-hand-medium"></div>
+          <div class="center-dot"></div>
+        </div>
+      </div>
+
+      <div class="connector connector-2-3"></div>
+
+      <!-- Clock 3 -->
+      <div class="clock-column clock-3">
+        <div class="clock-header">
+          <i class="fa-solid fa-lightbulb clock-icon coral-text"></i>
+          <div class="clock-label coral-text">Workflow &amp; Behavior Change</div>
+        </div>
+        <div class="clock-face">
+          <div class="tick tick-top"></div>
+          <div class="tick tick-bottom"></div>
+          <div class="tick tick-left"></div>
+          <div class="tick tick-right"></div>
+          <div class="face-label face-top">2016<br />PART 107</div>
+          <div class="face-label face-bottom">TODAY<br />SLOW SHIFT</div>
+          <div class="hand hand-hour clock-hand-slow-hour"></div>
+          <div class="hand hand-minute clock-hand-slow"></div>
+          <div class="center-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards-row">
+      <div class="summary-card card-1">
+        <div class="card-title">Clock 1 &middot; Capability</div>
+        <div class="card-desc">Fast clock &mdash; GoPro strap-on (2013) to integrated enterprise M4E (2024)</div>
+      </div>
+      <div class="summary-card card-2">
+        <div class="card-title">Clock 2 &middot; Cost &amp; Value</div>
+        <div class="card-desc">Steady clock &mdash; expensive custom rigs dropping to factory-built pricing</div>
+      </div>
+      <div class="summary-card card-3">
+        <div class="card-title">Clock 3 &middot; Adoptability</div>
+        <div class="card-desc">Slow clock &mdash; from Part 107 (2016) to gradual enterprise workflow adoption</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
